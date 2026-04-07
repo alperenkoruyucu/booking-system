@@ -1,159 +1,204 @@
-# Turborepo starter
+# Booking System
 
-This Turborepo starter is maintained by the Turborepo core team.
+Turborepo tabanlı monorepo: seans rezervasyonu için **Next.js (App Router)** arayüzü ve **NestJS** REST API’si, **PostgreSQL** üzerinde **Drizzle ORM** ile yönetilir. İstek gövdeleri ve paylaşılan tipler **Zod** ile doğrulanır; web arayüzü **Tailwind CSS** kullanır.
 
-## Using this example
+---
 
-Run the following command:
+## Mimari Özet
 
-```sh
-npx create-turbo@latest
+| Katman | Teknoloji | Konum |
+|--------|-----------|--------|
+| Monorepo | [Turborepo](https://turbo.build/) | Kök `turbo.json`, npm workspaces |
+| Frontend | [Next.js 16](https://nextjs.org/) App Router | `apps/web` |
+| Backend | [NestJS 11](https://nestjs.com/) | `apps/api` |
+| ORM | [Drizzle ORM](https://orm.drizzle.team/) | `apps/api/src/db` |
+| Şema / doğrulama | [Zod](https://zod.dev/) | `packages/shared` |
+| Stil | [Tailwind CSS](https://tailwindcss.com/) | `apps/web` |
+
+### Paketler (`packages/`)
+
+- **`@repo/shared`**: `BookingSchema`, `SessionSchema`, demo kullanıcı `SEED_DEMO_USER_ID`; ayrıca randevu tarih/saat mantığı için **İstanbul (`Europe/Istanbul`)** takvim ve saat yardımcıları (`getIstanbulYmd`, `getIstanbulHour`, müsait slot filtreleme vb.).
+- **`@repo/ui`**, **`@repo/eslint-config`**, **`@repo/typescript-config`**: Ortak UI ve araç zinciri.
+
+### Uygulamalar (`apps/`)
+
+- **`web`**: Profil ve rezervasyon arayüzü (Tailwind). API tabanı şu an `BookingWidget` içinde `http://127.0.0.1:3001` olarak sabittir.
+- **`api`**: `GET /bookings/available`, `POST /bookings`; CORS ile `http://localhost:3000` ve `http://127.0.0.1:3000` için açıktır; dinlediği port `3001` (`apps/api/src/main.ts`).
+- **`docs`**: Örnek dokümantasyon uygulaması (Next.js); `npm run dev` ile birlikte **3002** portunda çalışır (`api` ile port çakışmaması için).
+
+---
+
+## Gereksinimler
+
+- **Node.js** ≥ 18  
+- **npm** (repoda `packageManager` sabitlenmiştir)  
+- **PostgreSQL** (bulut: [Neon](https://neon.tech/) önerilir; veya yerel Postgres)
+
+---
+
+## Kurulum
+
+```bash
+git clone <repository-url> booking-system
+cd booking-system
+npm install
 ```
 
-## What's inside?
+Geliştirme için tüm uygulamaları birlikte çalıştırmak:
 
-This Turborepo includes the following packages/apps:
-
-### Apps and Packages
-
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo build
+```bash
+npm run dev
 ```
 
-Without global `turbo`, use your package manager:
+Belirli bir uygulama:
 
-```sh
-cd my-turborepo
-npx turbo build
-yarn dlx turbo build
-pnpm exec turbo build
-```
-
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo build --filter=docs
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo build --filter=docs
-yarn exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-```
-
-### Develop
-
-To develop all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo dev
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo dev
-yarn exec turbo dev
-pnpm exec turbo dev
-```
-
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo dev --filter=web
-```
-
-Without global `turbo`:
-
-```sh
+```bash
 npx turbo dev --filter=web
-yarn exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
+npx turbo dev --filter=api
+npx turbo dev --filter=docs
 ```
 
-### Remote Caching
+`api` yeniden başlatılırken **3001** dolu kalabiliyorsa: `npm run kill-port --workspace=api`.
 
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
+---
 
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
+## Veritabanı Kurulumu (Neon veya Yerel Postgres)
 
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
+### 1. Veritabanı ve bağlantı dizesi
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+1. [Neon](https://neon.tech/) üzerinde yeni bir proje oluşturun veya yerel Postgres çalıştırın.  
+2. **Connection string** (ör. `postgresql://user:pass@host/db?sslmode=require`) alın.
 
-```sh
-cd my-turborepo
-turbo login
+### 2. Ortam değişkenleri
+
+Repoda kökte `.env.example` vardır; API için `apps/api/.env` oluşturun:
+
+```bash
+cp .env.example apps/api/.env
+# Gerekirse apps/api/.env içinde DATABASE_URL değerini düzenleyin
 ```
 
-Without global `turbo`, use your package manager:
+`apps/api/.env` örneği:
 
-```sh
-cd my-turborepo
-npx turbo login
-yarn exec turbo login
-pnpm exec turbo login
+```env
+DATABASE_URL=postgresql://USER:PASSWORD@HOST/DB?sslmode=require
 ```
 
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
+> Üretimde asla gerçek şifreleri repoya commit etmeyin; `.env` `.gitignore` içindedir.
 
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
+### 3. Şemayı veritabanına uygulama (Drizzle Push)
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+API paketinden:
 
-```sh
-turbo link
+```bash
+cd apps/api
+npx drizzle-kit push
 ```
 
-Without global `turbo`:
+Bu komut `drizzle.config.ts` ve `src/db/schema.ts` tanımlarına göre tabloları (`users`, `sessions`, `bookings`) oluşturur veya günceller.
 
-```sh
-npx turbo link
-yarn exec turbo link
-pnpm exec turbo link
+### 4. Örnek kullanıcı (seed)
+
+Rezervasyonların `userId` foreign key’i geçerli bir kullanıcıya ihtiyaç duyar. Sabit bir demo kullanıcı eklemek için:
+
+```bash
+cd apps/api
+npm run seed
 ```
 
-## Useful Links
+Çıktıda `SEED_DEMO_USER_ID` değeri görüntülenir; bu UUID **`@repo/shared` içinde tanımlıdır** ve `BookingWidget` aynı değeri kullanır. Seed, aynı `id` ile tekrar çalıştırıldığında çakışmayı `onConflictDoNothing` ile yok sayar.
 
-Learn more about the power of Turborepo:
+**Özet sıra:**
 
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+1. `apps/api/.env` → `DATABASE_URL`  
+2. `npx drizzle-kit push` ( `apps/api` içinde )  
+3. `npm run seed` ( `apps/api` içinde )
+
+---
+
+## API Dokümantasyonu
+
+Taban URL: `http://localhost:3001` veya `http://127.0.0.1:3001`.
+
+### `GET /bookings/available`
+
+Belirli bir gün için **müsait** saat dilimlerini döndürür (09:00–16:00 arası standart 1 saatlik slotlar; veritabanında dolu olanlar çıkarılmış).
+
+**İş kuralları (takvim/saat):** Tarih ve “bugün / geçmiş saat” değerlendirmesi **`Europe/Istanbul`** zaman dilimine göre yapılır. Sorgu tarihi İstanbul’da **bugün** ise, yalnızca **şu anki İstanbul saatinden büyük** saat dilimleri listelenir (ör. saat 20:00 iken 09:00–20:00 dönmez). **`POST /bookings`** geçmiş bir güne veya (İstanbul’da bugün için) geçmiş bir saat dilimine izin vermez (`400`). Web uygulaması geçmiş günlerde müsaitlik isteği göndermez ve bugünün geçmiş saatlerini seçilemez gösterir.
+
+| Parametre | Konum | Zorunlu | Açıklama |
+|-----------|--------|---------|----------|
+| `date` | Query | Evet | `YYYY-MM-DD` |
+
+**Örnek:** `GET /bookings/available?date=2026-04-07`
+
+**Başarılı yanıt:** `200 OK`, gövde: `string[]` (örn. `["11:00","12:00",...]`).
+
+### `POST /bookings`
+
+Yeni rezervasyon oluşturur. Gövde **Zod `BookingSchema`** ile doğrulanır.
+
+| Alan | Tip | Açıklama |
+|------|-----|----------|
+| `userId` | string (UUID) | Geçerli `users.id` (demo için seed sonrası `SEED_DEMO_USER_ID`) |
+| `date` | string / tarih | ISO veya `BookingSchema`’nın kabul ettiği biçim |
+| `timeSlot` | string | Örn. `09:00` |
+
+**Örnek gövde:**
+
+```json
+{
+  "userId": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
+  "date": "2026-04-07",
+  "timeSlot": "10:00"
+}
+```
+
+**Başarılı yanıt:** `201` / oluşturulan kayıt (Nest varsayılanlarına göre).  
+**Çakışma:** Aynı `date` + `timeSlot` için kayıt varsa `409 Conflict`, mesaj: `Bu seans zaten dolu`.  
+**Doğrulama / iş kuralı:** `400 Bad Request` — örneğin geçmiş bir takvim günü veya (İstanbul’da bugün için) **geçmiş veya içinde bulunulan saat dilimi** seçildiğinde.
+
+**Not:** Geçmiş günlere ve bugünün İstanbul saatine göre geçmiş slotlara rezervasyon hem API hem web tarafında engellenir.
+
+---
+
+## Testler
+
+API birim testleri **Jest** ile çalışır; `BookingsService` içinde Drizzle **`../db` modülü mock’lanır** (çifte rezervasyon, geçmiş tarih/saat ve İstanbul “bugün” slot filtreleme senaryoları dahil).
+
+```bash
+npm run test --workspace=api
+```
+
+Monorepo kökünden:
+
+```bash
+npm test
+```
+
+---
+
+## Diğer Komutlar
+
+| Komut | Açıklama |
+|--------|----------|
+| `npm run build` | Tüm paketlerde `turbo run build` |
+| `npm run lint` | ESLint |
+| `npm run check-types` | TypeScript kontrolü |
+| `npm run db:studio --workspace=api` | Drizzle Studio |
+
+---
+
+## Teslimat Kontrol Listesi
+
+- [x] Turborepo + Next.js + NestJS + Drizzle + Zod + Tailwind  
+- [x] Neon / Postgres `DATABASE_URL` ile çalışma  
+- [x] `drizzle-kit push` ve `npm run seed` ile şema ve demo kullanıcı  
+- [x] API uçları ve demo kullanıcı kimliğinin dokümantasyonu  
+- [x] `BookingsService` birim testleri (mock; çifte rezervasyon, geçmiş gün/saat, İstanbul bugün filtresi)
+
+---
+
+## Lisans
+
+Özel / case projesi — lisansı kurumunuzun politikasına göre ekleyin.
